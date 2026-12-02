@@ -2203,13 +2203,13 @@
           <button class="mini-button dictation-prev" type="button" aria-keyshortcuts="ArrowLeft">上一个</button>
           <button class="mini-button dictation-replay" type="button" aria-keyshortcuts="Shift">重播（Shift）</button>
           <button class="mini-button dictation-pause" type="button" aria-keyshortcuts="Space">暂停（空格）</button>
-          <button class="mini-button dictation-next" type="button" aria-keyshortcuts="Control">下一个（Ctrl）</button>
+          <button class="mini-button dictation-next" type="button" aria-keyshortcuts="Meta">下一个（Cmd）</button>
           <button class="mini-button dictation-reveal" type="button" aria-keyshortcuts="Alt">显示答案（Option）</button>
           <button class="mini-button dictation-favorite" type="button">收藏当前词</button>
           <button class="mini-button dictation-restart" type="button">重新乱序</button>
         </div>
         <div class="dictation-shortcuts">
-          快捷键：空格 暂停/继续 · Shift 重播 · Ctrl 下一个 · Option 显示/隐藏答案
+          快捷键：空格 暂停/继续 · Shift 重播 · Cmd 下一个 · Option 显示/隐藏答案
         </div>
         <div class="played-list">
           <div class="played-list-head">
@@ -3068,7 +3068,7 @@
     drawerBackdrop.addEventListener("click", closeFavoritesDrawer);
     const modifierShortcutState = {
       Shift: { down: false, used: false },
-      Control: { down: false, used: false },
+      Meta: { down: false, used: false },
       Alt: { down: false, used: false }
     };
     document.addEventListener(
@@ -3127,7 +3127,7 @@
         event.stopPropagation();
         if (event.key === "Shift") {
           playCurrentDictationWord();
-        } else if (event.key === "Control") {
+        } else if (event.key === "Meta") {
           nextDictationWord(true);
         } else if (event.key === "Alt") {
           toggleDictationAnswer();
