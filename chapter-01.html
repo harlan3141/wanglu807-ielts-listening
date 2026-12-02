@@ -758,6 +758,10 @@
       visibility: hidden;
     }
 
+    .dictation-panel.show-answer [data-lang] {
+      visibility: visible !important;
+    }
+
     .no-results {
       display: none;
       padding: 38px 20px;
@@ -2199,13 +2203,13 @@
           <button class="mini-button dictation-prev" type="button" aria-keyshortcuts="ArrowLeft">上一个</button>
           <button class="mini-button dictation-replay" type="button" aria-keyshortcuts="Shift">重播（Shift）</button>
           <button class="mini-button dictation-pause" type="button" aria-keyshortcuts="Space">暂停（空格）</button>
-          <button class="mini-button dictation-next" type="button" aria-keyshortcuts="Alt">下一个（Option）</button>
-          <button class="mini-button dictation-reveal" type="button" aria-keyshortcuts="Control">显示答案（Ctrl）</button>
+          <button class="mini-button dictation-next" type="button" aria-keyshortcuts="Control">下一个（Ctrl）</button>
+          <button class="mini-button dictation-reveal" type="button" aria-keyshortcuts="Alt">显示答案（Option）</button>
           <button class="mini-button dictation-favorite" type="button">收藏当前词</button>
           <button class="mini-button dictation-restart" type="button">重新乱序</button>
         </div>
         <div class="dictation-shortcuts">
-          快捷键：空格 暂停/继续 · Shift 重播 · Ctrl 显示/隐藏答案 · Option 下一个
+          快捷键：空格 暂停/继续 · Shift 重播 · Ctrl 下一个 · Option 显示/隐藏答案
         </div>
         <div class="played-list">
           <div class="played-list-head">
@@ -2474,6 +2478,10 @@
       const correct = normalizeAnswer(input.value) === normalizeAnswer(current.word);
       feedback.textContent = correct ? "正确" : "还不正确，可重播后再试。";
       feedback.className = `feedback ${correct ? "correct" : "wrong"}`;
+      if (correct) {
+        state.dictation.answerVisible = true;
+        renderDictation();
+      }
     }
 
     function renderDictation() {
@@ -2504,14 +2512,15 @@
       next.disabled = data.complete;
       pause.textContent = data.paused ? "继续（空格）" : "暂停（空格）";
       reveal.textContent = data.answerVisible
-        ? "隐藏答案（Ctrl）"
-        : "显示答案（Ctrl）";
+        ? "隐藏答案（Option）"
+        : "显示答案（Option）";
       const currentFavorite = isFavorite(current, data.page);
       favorite.textContent = currentFavorite ? "取消收藏当前词" : "收藏当前词";
       favorite.setAttribute("aria-pressed", String(currentFavorite));
 
       answer.replaceChildren();
       definition.replaceChildren();
+      panel.classList.toggle("show-answer", data.answerVisible || data.complete);
       if (data.answerVisible || data.complete) {
         const word = document.createElement("span");
         word.dataset.lang = "en";
@@ -3119,9 +3128,9 @@
         if (event.key === "Shift") {
           playCurrentDictationWord();
         } else if (event.key === "Control") {
-          toggleDictationAnswer();
-        } else if (event.key === "Alt") {
           nextDictationWord(true);
+        } else if (event.key === "Alt") {
+          toggleDictationAnswer();
         }
       },
       true
