@@ -1161,6 +1161,17 @@
       background: rgba(249, 252, 249, 0.9);
     }
 
+    .favorite-settings-panel.is-shared {
+      margin: 12px 22px 0;
+      border: 1px solid #d9e5de;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .favorite-settings-panel.is-shared[hidden] {
+      display: none;
+    }
+
     .favorite-settings-panel > summary {
       padding: 9px 16px;
       color: var(--green-deep);
@@ -1192,6 +1203,10 @@
     .favorite-settings-body .settings-grid {
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+
+    .favorite-settings-panel.is-shared .settings-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .favorite-settings-footer {
@@ -1415,6 +1430,14 @@
         padding: 8px 14px 10px;
       }
 
+      .favorite-settings-panel.is-shared {
+        margin: 10px 12px 0;
+      }
+
+      .favorite-settings-panel.is-shared .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
       .favorite-page-head {
         align-items: flex-start;
         flex-direction: column;
@@ -1521,6 +1544,28 @@
       <button id="closeFavorites" class="drawer-close" type="button" aria-label="关闭收藏夹">×</button>
     </div>
     <nav id="favoritePageNav" class="favorite-page-nav" aria-label="收藏页导航" hidden></nav>
+    <details id="favoriteDisplaySettings" class="favorite-settings-panel is-shared">
+      <summary>收藏页显示设置（全部收藏页）</summary>
+      <div class="favorite-settings-body">
+        <div id="favoriteSettingsGrid"></div>
+        <p id="favoriteSettingsNote" class="settings-note">
+          调整会实时应用到全部收藏页；保存后会作为收藏页默认设置保留。
+        </p>
+        <div class="favorite-settings-footer">
+          <span id="favoriteSettingsStatus" class="favorite-settings-status">
+            尚未调整收藏页设置
+          </span>
+          <span>
+            <button id="saveFavoriteDisplaySettings" class="control-button" type="button">
+              保存并设为默认
+            </button>
+            <button id="resetFavoriteDisplaySettings" class="control-button" type="button">
+              恢复默认设置
+            </button>
+          </span>
+        </div>
+      </div>
+    </details>
     <div id="favoritesList" class="favorites-list"></div>
   </aside>
 
@@ -1552,6 +1597,8 @@
     const SETTINGS_KEY = `wanglu807-full-book-chapter-${CHAPTER_ID}-display-v1`;
     const FAVORITE_PAGE_STATE_KEY =
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-pages-v1`;
+    const FAVORITE_SETTINGS_KEY =
+      `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-display-v1`;
     const LEAD_IN_SECONDS = 0.12;
     const TAIL_SECONDS = 0.08;
     const SETTING_DEFINITIONS = [
@@ -1598,6 +1645,12 @@
     const favoritePageNav = document.getElementById("favoritePageNav");
     const favoritesSummary = document.getElementById("favoritesSummary");
     const favoritesList = document.getElementById("favoritesList");
+    const favoriteDisplaySettings = document.getElementById("favoriteDisplaySettings");
+    const favoriteSettingsGrid = document.getElementById("favoriteSettingsGrid");
+    const favoriteSettingsNote = document.getElementById("favoriteSettingsNote");
+    const favoriteSettingsStatus = document.getElementById("favoriteSettingsStatus");
+    const saveFavoriteDisplaySettings = document.getElementById("saveFavoriteDisplaySettings");
+    const resetFavoriteDisplaySettings = document.getElementById("resetFavoriteDisplaySettings");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const closeFavorites = document.getElementById("closeFavorites");
     const toast = document.getElementById("toast");
@@ -1612,6 +1665,7 @@
       hideZh: false,
       hideEn: false,
       displaySettings: { ...DEFAULT_SETTINGS },
+      favoriteDisplaySettings: { ...DEFAULT_SETTINGS },
       favorites: [],
       favoritePageState: {},
       activeFavoritePage: null,
@@ -1800,9 +1854,6 @@
       rootStyle.setProperty("--word-gap-y", `${s.wordGapY}px`);
       syncSettingsControls(globalSettingsGrid, s);
       updateSettingsSafetyNote(s);
-      favoritesList.querySelectorAll(".favorite-page-sheet").forEach((sheet) => {
-        applyFavoriteDisplaySettings(sheet, Number(sheet.dataset.bookPage));
-      });
       if (persist) {
         const saved = writeStoredJSON(
           SETTINGS_KEY,
@@ -2642,96 +2693,48 @@
       };
     }
 
-    function favoriteDisplaySettings(pageNumber) {
-      const custom = favoriteVisibility(pageNumber).settings;
-      return normalizeDisplaySettings(custom || state.displaySettings);
-    }
-
-    function applyFavoriteDisplaySettings(sheet, pageNumber) {
-      if (!sheet) return;
-      const settings = favoriteDisplaySettings(pageNumber);
-      const custom = favoriteVisibility(pageNumber).settings;
-      const style = sheet.style;
-      style.setProperty("--favorite-page-gap", `${settings.pageGap}px`);
-      style.setProperty("--favorite-page-top", `${settings.pageTop}px`);
-      style.setProperty("--favorite-page-bottom", `${settings.pageBottom}px`);
-      style.setProperty("--favorite-page-left", `${settings.pageLeft}px`);
-      style.setProperty("--favorite-page-right", `${settings.pageRight}px`);
-      style.setProperty("--content-scale", String(settings.contentScale / 100));
-      style.setProperty("--word-gap-x", `${settings.wordGapX}px`);
-      style.setProperty("--word-gap-y", `${settings.wordGapY}px`);
-      style.setProperty("--entry-gap", `${settings.entryGap}px`);
-
-      const grid = sheet.querySelector("[data-settings-grid]");
-      syncSettingsControls(grid, settings);
-      const status = sheet.querySelector(".favorite-settings-status");
-      if (status) {
-        status.textContent = custom
-          ? "独立设置已保存"
-          : "正在继承全局显示设置";
-      }
-      const note = sheet.querySelector(".favorite-settings-panel .settings-note");
-      if (note) {
-        note.classList.toggle("is-warning", settings.wordGapX < SAFE_WORD_GAP_MIN);
-        note.textContent = settings.wordGapX < SAFE_WORD_GAP_MIN
-          ? `水平间距已设为 ${settings.wordGapX}px；实际最多收拢至 ${SAFE_WORD_GAP_MIN}px。`
-          : "每个收藏页的设置独立保存；恢复为全局后会继续跟随顶部设置。";
-      }
-    }
-
-    function setFavoriteDisplaySetting(pageNumber, key, value, sheet) {
-      const current = favoriteVisibility(pageNumber);
-      const next = normalizeDisplaySettings({
-        ...favoriteDisplaySettings(pageNumber),
-        [key]: value
+    function applyFavoriteDisplaySettings(settings, persist = false) {
+      const normalized = normalizeDisplaySettings(settings);
+      state.favoriteDisplaySettings = normalized;
+      favoritesList.querySelectorAll(".favorite-page-sheet").forEach((sheet) => {
+        const style = sheet.style;
+        style.setProperty("--favorite-page-gap", `${normalized.pageGap}px`);
+        style.setProperty("--favorite-page-top", `${normalized.pageTop}px`);
+        style.setProperty("--favorite-page-bottom", `${normalized.pageBottom}px`);
+        style.setProperty("--favorite-page-left", `${normalized.pageLeft}px`);
+        style.setProperty("--favorite-page-right", `${normalized.pageRight}px`);
+        style.setProperty("--content-scale", String(normalized.contentScale / 100));
+        style.setProperty("--word-gap-x", `${normalized.wordGapX}px`);
+        style.setProperty("--word-gap-y", `${normalized.wordGapY}px`);
+        style.setProperty("--entry-gap", `${normalized.entryGap}px`);
       });
-      state.favoritePageState[String(pageNumber)] = {
-        hideZh: current.hideZh,
-        hideEn: current.hideEn,
-        settings: next
-      };
-      saveFavoritePageStates();
-      applyFavoriteDisplaySettings(sheet, pageNumber);
-    }
-
-    function resetFavoriteDisplaySettings(pageNumber, sheet) {
-      const current = favoriteVisibility(pageNumber);
-      state.favoritePageState[String(pageNumber)] = {
-        hideZh: current.hideZh,
-        hideEn: current.hideEn
-      };
-      saveFavoritePageStates();
-      applyFavoriteDisplaySettings(sheet, pageNumber);
-      showToast(`${pageNumber}收藏已恢复为全局显示设置。`);
-    }
-
-    function buildFavoriteSettingsPanel(pageNumber, sheet) {
-      const panel = document.createElement("details");
-      panel.className = "favorite-settings-panel";
-      const summary = document.createElement("summary");
-      summary.textContent = "显示设置（仅本收藏页）";
-
-      const body = document.createElement("div");
-      body.className = "favorite-settings-body";
-      const grid = buildSettingsGrid(
-        favoriteDisplaySettings(pageNumber),
-        (key, value) => setFavoriteDisplaySetting(pageNumber, key, value, sheet)
+      syncSettingsControls(favoriteSettingsGrid, normalized);
+      favoriteSettingsNote.classList.toggle(
+        "is-warning",
+        normalized.wordGapX < SAFE_WORD_GAP_MIN
       );
-      const footer = document.createElement("div");
-      footer.className = "favorite-settings-footer";
-      const status = document.createElement("span");
-      status.className = "favorite-settings-status";
-      const reset = document.createElement("button");
-      reset.type = "button";
-      reset.className = "control-button";
-      reset.textContent = "恢复为全局设置";
-      reset.addEventListener("click", () => resetFavoriteDisplaySettings(pageNumber, sheet));
-      footer.append(status, reset);
-      const note = document.createElement("p");
-      note.className = "settings-note";
-      body.append(grid, footer, note);
-      panel.append(summary, body);
-      return panel;
+      favoriteSettingsNote.textContent =
+        normalized.wordGapX < SAFE_WORD_GAP_MIN
+          ? `水平间距已设为 ${normalized.wordGapX}px；实际最多收拢至 ${SAFE_WORD_GAP_MIN}px。`
+          : "调整会实时应用到全部收藏页；保存后会作为收藏页默认设置保留。";
+      if (persist) {
+        const saved = writeStoredJSON(
+          FAVORITE_SETTINGS_KEY,
+          normalized,
+          "收藏页显示设置未能保存到本地存储。"
+        );
+        if (saved) {
+          favoriteSettingsStatus.textContent =
+            "已应用到全部收藏页，并保存为默认设置";
+        }
+      }
+    }
+
+    function updateFavoriteDisplaySetting(key, value) {
+      applyFavoriteDisplaySettings({
+        ...state.favoriteDisplaySettings,
+        [key]: value
+      }, true);
     }
 
     function applyFavoriteVisibility(sheet, pageNumber) {
@@ -2829,8 +2832,6 @@
         </div>
         <span class="favorite-page-meta">${group.entries.length} 个词条</span>
       `;
-      const favoriteSettings = buildFavoriteSettingsPanel(group.bookPage, sheet);
-
       const actions = document.createElement("div");
       actions.className = "favorite-page-actions";
       const visibilityGroup = document.createElement("div");
@@ -2916,9 +2917,8 @@
         table.appendChild(row);
       }
       scroll.appendChild(table);
-      sheet.append(head, favoriteSettings, actions, panel, scroll);
+      sheet.append(head, actions, panel, scroll);
       applyFavoriteVisibility(sheet, group.bookPage);
-      applyFavoriteDisplaySettings(sheet, group.bookPage);
       return sheet;
     }
 
@@ -2928,6 +2928,7 @@
       favoriteCount.textContent = String(state.favorites.length);
       const groups = getFavoriteGroups();
       favoritePageNav.hidden = !groups.length;
+      favoriteDisplaySettings.hidden = !groups.length;
       favoritesSummary.textContent = groups.length
         ? `${groups.length} 个收藏页 · ${state.favorites.length} 个词条`
         : "按原书页码分组";
@@ -2967,6 +2968,7 @@
       groups.forEach((group, index) => {
         favoritesList.appendChild(buildFavoritePage(group, index + 1));
       });
+      applyFavoriteDisplaySettings(state.favoriteDisplaySettings, false);
 
       const active = groups.some(
         (group) => group.bookPage === Number(state.activeFavoritePage)
@@ -3048,6 +3050,18 @@
     resetDisplaySettings.addEventListener("click", () => {
       applyDisplaySettings(DEFAULT_SETTINGS, true);
       showToast("页面间距、大小与文字间距已恢复默认。");
+    });
+
+    favoriteSettingsGrid.replaceChildren(
+      buildSettingsGrid(state.favoriteDisplaySettings, updateFavoriteDisplaySetting)
+    );
+    saveFavoriteDisplaySettings.addEventListener("click", () => {
+      applyFavoriteDisplaySettings(state.favoriteDisplaySettings, true);
+      showToast("全部收藏页已使用当前设置，并保存为默认设置。");
+    });
+    resetFavoriteDisplaySettings.addEventListener("click", () => {
+      applyFavoriteDisplaySettings(DEFAULT_SETTINGS, true);
+      showToast("全部收藏页的间距、大小与文字间距已恢复默认。");
     });
 
     toggleZh.addEventListener("click", () => {
@@ -3144,9 +3158,21 @@
 
     state.displaySettings = normalizeDisplaySettings(readStoredJSON(SETTINGS_KEY, {}));
     state.favoritePageState = loadFavoritePageStates();
+    const storedFavoriteSettings = readStoredJSON(FAVORITE_SETTINGS_KEY, null);
+    const legacyFavoriteSettings = Object.values(state.favoritePageState)
+      .map((value) => value?.settings)
+      .find((value) => value && typeof value === "object");
     state.favorites = safeReadFavorites();
+    state.favoriteDisplaySettings = normalizeDisplaySettings(
+      storedFavoriteSettings || legacyFavoriteSettings || state.displaySettings
+    );
     applyDisplaySettings(state.displaySettings, false);
+    applyFavoriteDisplaySettings(state.favoriteDisplaySettings, false);
     settingsSaveState.textContent = "已载入上次保存的显示设置";
+    favoriteSettingsStatus.textContent =
+      storedFavoriteSettings || legacyFavoriteSettings
+        ? "已载入全部收藏页共用的默认设置"
+        : "首次调整后将自动保存为全部收藏页的默认设置";
     buildPages();
     buildPageNav();
     syncFavoriteButtons();
