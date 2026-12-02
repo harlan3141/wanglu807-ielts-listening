@@ -892,6 +892,13 @@
       margin-top: 13px;
     }
 
+    .dictation-shortcuts {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
     .mini-button {
       min-height: 34px;
       padding: 6px 10px;
@@ -1983,6 +1990,10 @@
         audio.currentTime = Math.max(0, entry.start - LEAD_IN_SECONDS);
         playbackMeta.textContent =
           `只播放 ${formatTime(entry.start)} - ${formatTime(entry.end)}`;
+        if (options.shouldPlay && !options.shouldPlay()) {
+          audio.pause();
+          return false;
+        }
         await audio.play();
         return true;
       } catch (error) {
@@ -2185,13 +2196,16 @@
           </div>
         </div>
         <div class="dictation-controls">
-          <button class="mini-button dictation-prev" type="button">上一个</button>
-          <button class="mini-button dictation-replay" type="button">重播</button>
-          <button class="mini-button dictation-pause" type="button">暂停</button>
-          <button class="mini-button dictation-next" type="button">下一个</button>
-          <button class="mini-button dictation-reveal" type="button">显示答案</button>
+          <button class="mini-button dictation-prev" type="button" aria-keyshortcuts="ArrowLeft">上一个</button>
+          <button class="mini-button dictation-replay" type="button" aria-keyshortcuts="Shift">重播（Shift）</button>
+          <button class="mini-button dictation-pause" type="button" aria-keyshortcuts="Space">暂停（空格）</button>
+          <button class="mini-button dictation-next" type="button" aria-keyshortcuts="Alt">下一个（Option）</button>
+          <button class="mini-button dictation-reveal" type="button" aria-keyshortcuts="Control">显示答案（Ctrl）</button>
           <button class="mini-button dictation-favorite" type="button">收藏当前词</button>
           <button class="mini-button dictation-restart" type="button">重新乱序</button>
+        </div>
+        <div class="dictation-shortcuts">
+          快捷键：空格 暂停/继续 · Shift 重播 · Ctrl 显示/隐藏答案 · Option 下一个
         </div>
         <div class="played-list">
           <div class="played-list-head">
@@ -2206,11 +2220,10 @@
       panel.querySelector(".dictation-replay").addEventListener("click", () => playCurrentDictationWord());
       panel.querySelector(".dictation-pause").addEventListener("click", toggleDictationPause);
       panel.querySelector(".dictation-next").addEventListener("click", () => nextDictationWord(true));
-      panel.querySelector(".dictation-reveal").addEventListener("click", () => {
-        if (!state.dictation) return;
-        state.dictation.answerVisible = !state.dictation.answerVisible;
-        renderDictation();
-      });
+      panel.querySelector(".dictation-reveal").addEventListener(
+        "click",
+        toggleDictationAnswer
+      );
       panel.querySelector(".dictation-favorite").addEventListener("click", () => {
         if (!state.dictation) return;
         const entry = state.dictation.queue[state.dictation.index];
@@ -2275,6 +2288,8 @@
         complete: false,
         paused: false,
         pausedBetween: false,
+        loading: false,
+        playToken: 0,
         autoDelay: Number(panel.querySelector(".auto-delay").value || 3)
       };
       if (options.beforeStart) options.beforeStart();
@@ -2306,20 +2321,40 @@
 
     function playCurrentDictationWord() {
       if (!state.dictation || state.dictation.complete) return;
+      const data = state.dictation;
+      data.playToken += 1;
+      const playToken = data.playToken;
       const current = state.dictation.queue[state.dictation.index];
-      state.dictation.paused = false;
-      state.dictation.pausedBetween = false;
-      state.dictation.answerVisible = false;
-      const input = state.dictation.panel.querySelector(".spelling-input");
-      const feedback = state.dictation.panel.querySelector(".feedback");
+      data.paused = false;
+      data.pausedBetween = false;
+      data.loading = true;
+      data.answerVisible = false;
+      const input = data.panel.querySelector(".spelling-input");
+      const feedback = data.panel.querySelector(".feedback");
       input.value = "";
       feedback.textContent = "";
       feedback.className = "feedback";
       playSegment(current, {
+        shouldPlay: () =>
+          Boolean(
+            state.dictation === data &&
+            data.playToken === playToken &&
+            !data.paused
+          ),
         onEnd: () => handleDictationSegmentEnd()
       }).then((started) => {
-        if (started && state.dictation) {
-          state.dictation.played.add(current.id);
+        if (
+          started &&
+          state.dictation === data &&
+          data.playToken === playToken &&
+          !data.paused
+        ) {
+          data.played.add(current.id);
+          renderDictation();
+        }
+      }).finally(() => {
+        if (state.dictation === data && data.playToken === playToken) {
+          data.loading = false;
           renderDictation();
         }
       });
@@ -2329,6 +2364,10 @@
       if (!state.dictation || state.dictation.complete) return;
       const current = state.dictation.queue[state.dictation.index];
       state.dictation.played.add(current.id);
+      if (state.dictation.paused) {
+        renderDictation();
+        return;
+      }
       if (state.dictation.index >= state.dictation.queue.length - 1) {
         state.dictation.complete = true;
         state.dictation.answerVisible = true;
@@ -2351,33 +2390,50 @@
 
     function toggleDictationPause() {
       if (!state.dictation) return;
-      if (state.autoTimer) {
+      const data = state.dictation;
+      if (!data.paused) {
+        data.paused = true;
+        data.pausedBetween = Boolean(
+          state.autoTimer ||
+          audio.ended ||
+          (audio.paused && state.segmentStopAt === null)
+        );
         window.clearTimeout(state.autoTimer);
         state.autoTimer = null;
-        state.dictation.paused = true;
-        state.dictation.pausedBetween = true;
+        audio.pause();
         renderDictation();
         return;
       }
-      if (audio.paused) {
-        if (state.dictation.pausedBetween && state.dictation.index < state.dictation.queue.length - 1) {
-          state.dictation.pausedBetween = false;
-          state.dictation.paused = false;
-          state.dictation.index += 1;
-          playCurrentDictationWord();
-          return;
-        }
-        const current = state.dictation.queue[state.dictation.index];
-        state.segmentStopAt = current.end + TAIL_SECONDS;
-        state.segmentEndCallback = handleDictationSegmentEnd;
-        state.dictation.paused = false;
-        state.dictation.pausedBetween = false;
-        audio.play().catch(() => showToast("无法继续播放，请点击重播。"));
-      } else {
-        audio.pause();
-        state.dictation.paused = true;
-        state.dictation.pausedBetween = false;
+
+      const wasBetween = data.pausedBetween;
+      data.paused = false;
+      data.pausedBetween = false;
+      if (data.loading) {
+        renderDictation();
+        return;
       }
+      if (wasBetween) {
+        if (data.index < data.queue.length - 1) {
+          data.index += 1;
+          playCurrentDictationWord();
+        } else {
+          data.complete = true;
+          data.answerVisible = true;
+          renderDictation();
+        }
+        return;
+      }
+      const current = data.queue[data.index];
+      state.segmentStopAt = current.end + TAIL_SECONDS;
+      state.segmentEndCallback = handleDictationSegmentEnd;
+      audio.play()
+        .then(() => renderDictation())
+        .catch(() => showToast("无法继续播放，请点击重播。"));
+    }
+
+    function toggleDictationAnswer() {
+      if (!state.dictation) return;
+      state.dictation.answerVisible = !state.dictation.answerVisible;
       renderDictation();
     }
 
@@ -2446,8 +2502,10 @@
       bar.style.width = `${data.complete ? 100 : ((data.index + 1) / total) * 100}%`;
       prev.disabled = data.index === 0;
       next.disabled = data.complete;
-      pause.textContent = data.paused ? "继续" : (state.autoTimer ? "暂停" : (audio.paused ? "继续" : "暂停"));
-      reveal.textContent = data.answerVisible ? "隐藏答案" : "显示答案";
+      pause.textContent = data.paused ? "继续（空格）" : "暂停（空格）";
+      reveal.textContent = data.answerVisible
+        ? "隐藏答案（Ctrl）"
+        : "显示答案（Ctrl）";
       const currentFavorite = isFavorite(current, data.page);
       favorite.textContent = currentFavorite ? "取消收藏当前词" : "收藏当前词";
       favorite.setAttribute("aria-pressed", String(currentFavorite));
@@ -2999,6 +3057,75 @@
     favoritesButton.addEventListener("click", openFavorites);
     closeFavorites.addEventListener("click", closeFavoritesDrawer);
     drawerBackdrop.addEventListener("click", closeFavoritesDrawer);
+    const modifierShortcutState = {
+      Shift: { down: false, used: false },
+      Control: { down: false, used: false },
+      Alt: { down: false, used: false }
+    };
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!state.dictation || event.repeat) return;
+        const modifier = modifierShortcutState[event.key];
+        if (modifier) {
+          modifier.down = true;
+          modifier.used = false;
+          return;
+        }
+        Object.values(modifierShortcutState).forEach((item) => {
+          if (item.down) item.used = true;
+        });
+        const target = event.target;
+        const editing =
+          target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+        const pauseShortcut =
+          event.code === "Space" &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !event.metaKey &&
+          !event.shiftKey;
+        if (
+          editing &&
+          !(
+            target instanceof HTMLElement &&
+            target.classList.contains("spelling-input") &&
+            pauseShortcut
+          )
+        ) {
+          return;
+        }
+
+        if (pauseShortcut) {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleDictationPause();
+        }
+      },
+      true
+    );
+    document.addEventListener(
+      "keyup",
+      (event) => {
+        const modifier = modifierShortcutState[event.key];
+        if (!modifier) return;
+        const shouldTrigger = modifier.down && !modifier.used && Boolean(state.dictation);
+        modifier.down = false;
+        modifier.used = false;
+        if (!shouldTrigger) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Shift") {
+          playCurrentDictationWord();
+        } else if (event.key === "Control") {
+          toggleDictationAnswer();
+        } else if (event.key === "Alt") {
+          nextDictationWord(true);
+        }
+      },
+      true
+    );
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && document.body.classList.contains("favorites-open")) {
         closeFavoritesDrawer();
