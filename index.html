@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>王陆807雅思词汇听力篇 · 全书词汇学习网页</title>
+  <style>
+    :root {
+      --ink: #19362a;
+      --muted: #687b73;
+      --paper: #f3f0e7;
+      --green: #3a9863;
+      --deep: #1d5e3e;
+      --line: #c8ddce;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 2%, rgba(113, 188, 141, .25), transparent 30rem),
+        radial-gradient(circle at 96% 7%, rgba(232, 186, 104, .18), transparent 26rem),
+        var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    main { width: min(1180px, 100%); margin: 0 auto; padding: 34px 18px 90px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 5vw, 58px);
+      border-radius: 30px;
+      background: rgba(255, 254, 249, .93);
+      box-shadow: 0 18px 56px rgba(25, 54, 42, .11);
+    }
+    .hero::after {
+      content: "807";
+      position: absolute;
+      right: -16px;
+      bottom: -70px;
+      color: rgba(58, 152, 99, .07);
+      font-size: clamp(180px, 28vw, 340px);
+      font-weight: 900;
+      letter-spacing: -.09em;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: var(--deep);
+      background: #e3f2e8;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    h1 {
+      position: relative;
+      z-index: 1;
+      margin: 18px 0 12px;
+      font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(34px, 6vw, 66px);
+      line-height: 1.08;
+    }
+    .intro {
+      position: relative;
+      z-index: 1;
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 1.7vw, 17px);
+      line-height: 1.7;
+    }
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 23px;
+    }
+    .stat {
+      min-width: 120px;
+      padding: 11px 14px;
+      border: 1px solid rgba(58, 152, 99, .15);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .76);
+    }
+    .stat strong { display: block; color: var(--deep); font-size: 20px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .chapter-card {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+      min-height: 220px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      color: inherit;
+      background: rgba(255, 254, 249, .92);
+      box-shadow: 0 9px 28px rgba(25, 54, 42, .06);
+      text-decoration: none;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .chapter-card:hover,
+    .chapter-card:focus-visible {
+      border-color: var(--green);
+      box-shadow: 0 15px 38px rgba(25, 54, 42, .12);
+      outline: none;
+      transform: translateY(-3px);
+    }
+    .chapter-number { color: var(--green); font-size: 13px; font-weight: 850; letter-spacing: .08em; }
+    .chapter-title {
+      margin: 9px 0 0;
+      font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      font-size: 29px;
+      line-height: 1.18;
+    }
+    .chapter-meta { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .chapter-open { color: var(--deep); font-weight: 800; }
+    .note {
+      margin-top: 20px;
+      padding: 17px 19px;
+      border: 1px dashed #b9cdbf;
+      border-radius: 15px;
+      color: var(--muted);
+      background: rgba(255, 254, 249, .7);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .backup-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 254, 249, .82);
+    }
+    .backup-panel button,
+    .backup-panel label {
+      padding: 8px 12px;
+      border: 1px solid #b8d0c0;
+      border-radius: 9px;
+      color: var(--deep);
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .backup-panel input { display: none; }
+    .backup-status { color: var(--muted); font-size: 12px; }
+    @media (max-width: 600px) {
+      main { padding: 16px 10px 64px; }
+      .hero { padding: 25px 19px; border-radius: 23px; }
+      .chapter-card { min-height: 0; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <span class="eyebrow">王陆 807 · IELTS Listening</span>
+      <h1>雅思词汇听力篇<br>全书学习版</h1>
+      <p class="intro">
+        按全书章节与 PDF 词表页整理，保留原始词条顺序、词性和中文释义。
+        每个词条可播放对应词汇表音频片段，并支持隐藏中英文、收藏、逐页乱序听写和全局显示设置。
+      </p>
+      <div class="stats">
+        <div class="stat"><strong>10</strong><span>章</span></div>
+        <div class="stat"><strong>36</strong><span>词汇小节</span></div>
+        <div class="stat"><strong>57</strong><span>词表页面</span></div>
+        <div class="stat"><strong>1801</strong><span>词条</span></div>
+        <div class="stat"><strong>1793</strong><span>已匹配发音</span></div>
+      </div>
+    </header>
+    <section class="chapter-grid" aria-label="章节列表">
+      
+      <a class="chapter-card" href="chapter-01.html">
+        <div>
+          <span class="chapter-number">CHAPTER 01</span>
+          <h2 class="chapter-title">学术场景词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          8 个词汇小节 · 13 个词表页面<br>
+          392 个词条 · 389 个有发音 · 音频约 30:02
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-02.html">
+        <div>
+          <span class="chapter-number">CHAPTER 02</span>
+          <h2 class="chapter-title">旅游场景词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          8 个词汇小节 · 11 个词表页面<br>
+          330 个词条 · 330 个有发音 · 音频约 22:40
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-03.html">
+        <div>
+          <span class="chapter-number">CHAPTER 03</span>
+          <h2 class="chapter-title">饮食场景词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          3 个词汇小节 · 3 个词表页面<br>
+          59 个词条 · 57 个有发音 · 音频约 4:01
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-04.html">
+        <div>
+          <span class="chapter-number">CHAPTER 04</span>
+          <h2 class="chapter-title">休闲生活词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          3 个词汇小节 · 3 个词表页面<br>
+          36 个词条 · 34 个有发音 · 音频约 3:01
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-05.html">
+        <div>
+          <span class="chapter-number">CHAPTER 05</span>
+          <h2 class="chapter-title">动植物词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          2 个词汇小节 · 2 个词表页面<br>
+          45 个词条 · 45 个有发音 · 音频约 3:02
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-06.html">
+        <div>
+          <span class="chapter-number">CHAPTER 06</span>
+          <h2 class="chapter-title">社会生活词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          3 个词汇小节 · 3 个词表页面<br>
+          55 个词条 · 55 个有发音 · 音频约 3:46
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-07.html">
+        <div>
+          <span class="chapter-number">CHAPTER 07</span>
+          <h2 class="chapter-title">医疗场景词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          6 个词汇小节 · 7 个词表页面<br>
+          105 个词条 · 105 个有发音 · 音频约 6:52
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-08.html">
+        <div>
+          <span class="chapter-number">CHAPTER 08</span>
+          <h2 class="chapter-title">环境主题词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          1 个词汇小节 · 1 个词表页面<br>
+          26 个词条 · 26 个有发音 · 音频约 1:29
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-09.html">
+        <div>
+          <span class="chapter-number">CHAPTER 09</span>
+          <h2 class="chapter-title">运动主题词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          1 个词汇小节 · 1 个词表页面<br>
+          27 个词条 · 27 个有发音 · 音频约 1:24
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+      <a class="chapter-card" href="chapter-10.html">
+        <div>
+          <span class="chapter-number">CHAPTER 10</span>
+          <h2 class="chapter-title">其他重要词汇</h2>
+        </div>
+        <div class="chapter-meta">
+          1 个词汇小节 · 13 个词表页面<br>
+          726 个词条 · 725 个有发音 · 音频约 33:57
+        </div>
+        <div class="chapter-open">进入本章学习 →</div>
+      </a>
+    </section>
+    <aside class="note">
+      本套网页按照 PDF 中的 WORD LIST 词表整理，详细讲解页中的例句不重复计入词条。
+      音频使用 01–10 文件夹中的“词汇表”MP3；个别未检测到朗读的词条会明确标记为“无音频”。
+    </aside>
+    <section class="backup-panel" aria-label="收藏备份">
+      <button id="exportFavorites" type="button">下载全书收藏备份</button>
+      <label for="importFavorites">导入收藏备份</label>
+      <input id="importFavorites" type="file" accept=".json,application/json">
+      <span id="backupStatus" class="backup-status" aria-live="polite">
+        收藏保存在当前浏览器的站点数据中，建议定期下载备份。
+      </span>
+    </section>
+  </main>
+  <script>
+    const backupPrefix = "wanglu807-full-book-chapter-";
+    const exportButton = document.getElementById("exportFavorites");
+    const importInput = document.getElementById("importFavorites");
+    const backupStatus = document.getElementById("backupStatus");
+
+    function backupKeys() {
+      return Object.keys(localStorage).filter(
+        (key) =>
+          key.startsWith(backupPrefix) &&
+          (key.endsWith("-favorites-v1") || key.endsWith("-favorite-pages-v1"))
+      );
+    }
+
+    exportButton.addEventListener("click", () => {
+      const keys = backupKeys();
+      const values = Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)]));
+      if (!keys.length) {
+        backupStatus.textContent = "当前浏览器里还没有可备份的收藏。";
+        return;
+      }
+      const payload = {
+        format: "wanglu807-favorites-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        values,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `王陆807_收藏备份_${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      backupStatus.textContent = `已导出 ${keys.length} 项收藏数据。`;
+    });
+
+    importInput.addEventListener("change", async () => {
+      const file = importInput.files?.[0];
+      if (!file) return;
+      try {
+        const payload = JSON.parse(await file.text());
+        if (payload?.format !== "wanglu807-favorites-backup" || !payload.values) {
+          throw new Error("备份格式不正确");
+        }
+        let restored = 0;
+        Object.entries(payload.values).forEach(([key, value]) => {
+          if (
+            key.startsWith(backupPrefix) &&
+            (key.endsWith("-favorites-v1") || key.endsWith("-favorite-pages-v1")) &&
+            typeof value === "string"
+          ) {
+            localStorage.setItem(key, value);
+            restored += 1;
+          }
+        });
+        backupStatus.textContent = `已导入 ${restored} 项收藏数据，进入章节页面即可查看。`;
+      } catch (error) {
+        backupStatus.textContent = "导入失败：请选择由本网页导出的 JSON 备份文件。";
+      } finally {
+        importInput.value = "";
+      }
+    });
+  </script>
+</body>
+</html>
