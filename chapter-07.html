@@ -515,6 +515,101 @@
       outline: none;
     }
 
+    .custom-dictation-selector {
+      margin-bottom: 14px;
+      border: 1px solid #cfdfd5;
+      border-radius: 16px;
+      background: rgba(255, 254, 249, 0.96);
+      box-shadow: 0 8px 24px rgba(25, 54, 42, 0.05);
+    }
+
+    .custom-dictation-selector > summary {
+      padding: 13px 16px;
+      color: var(--green-deep);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .custom-dictation-selector > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .custom-dictation-selector > summary::after {
+      content: "展开";
+      float: right;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .custom-dictation-selector[open] > summary::after {
+      content: "收起";
+    }
+
+    .custom-dictation-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid #e2ebe5;
+    }
+
+    .custom-dictation-help {
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .custom-page-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+
+    .custom-page-option {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      min-height: 38px;
+      padding: 7px 9px;
+      border: 1px solid #d9e5de;
+      border-radius: 10px;
+      color: #355a47;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .custom-page-option:has(input:checked) {
+      border-color: #90bea2;
+      background: #f1faf4;
+    }
+
+    .custom-page-option input {
+      accent-color: var(--green);
+    }
+
+    .custom-dictation-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .custom-dictation-selection {
+      margin-right: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .custom-dictation-card {
+      margin-bottom: var(--page-gap);
+    }
+
+    .custom-dictation-card[hidden] {
+      display: none;
+    }
+
     .pages {
       display: grid;
       gap: var(--page-gap);
@@ -571,6 +666,15 @@
       white-space: nowrap;
     }
 
+    .page-head-actions {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
     .dictation-button {
       flex: 0 0 auto;
       color: #fff;
@@ -582,6 +686,136 @@
     .dictation-button:focus-visible {
       color: #fff;
       background: #154d32;
+    }
+
+    .translation-button {
+      flex: 0 0 auto;
+      color: var(--green-deep);
+      border-color: #9dc6ae;
+      background: #f7fcf8;
+    }
+
+    .translation-button.is-active {
+      color: #fff;
+      border-color: #9a682b;
+      background: #9a682b;
+    }
+
+    .translation-practice-panel {
+      padding: 16px 18px 18px;
+      border-bottom: 1px solid #cdded3;
+      background:
+        linear-gradient(145deg, rgba(242, 248, 244, 0.96), rgba(255, 254, 249, 0.98));
+    }
+
+    .translation-practice-panel[hidden] {
+      display: none;
+    }
+
+    .page-card.is-translation-practicing .table-scroll {
+      display: none;
+    }
+
+    .translation-practice-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .translation-practice-head h3 {
+      margin: 0;
+      color: var(--green-deep);
+      font-size: 17px;
+    }
+
+    .translation-practice-head p {
+      flex: 1 1 360px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .translation-practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 9px;
+    }
+
+    .translation-practice-card {
+      display: grid;
+      gap: 5px;
+      min-height: 64px;
+      padding: 10px 11px;
+      border: 1px solid #d7e4dc;
+      border-radius: 12px;
+      color: var(--green-deep);
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: 140ms ease;
+    }
+
+    .translation-practice-card:hover,
+    .translation-practice-card:focus-visible {
+      border-color: var(--green);
+      background: #f7fcf8;
+      outline: none;
+    }
+
+    .translation-practice-card.is-revealed {
+      border-color: #a9cfb9;
+      background: #f1faf4;
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .translation-practice-word {
+      color: var(--green-deep);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: calc(15px * var(--content-scale));
+      font-weight: 750;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      visibility: visible !important;
+    }
+
+    .translation-practice-hint {
+      color: #8a9b91;
+      font-size: 10px;
+    }
+
+    .translation-practice-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #d3e2d9;
+      color: #244437;
+      font-size: calc(12px * var(--content-scale));
+      line-height: 1.35;
+      text-align: left;
+      visibility: visible !important;
+    }
+
+    .translation-practice-definition {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 5px;
+      justify-content: flex-start;
+    }
+
+    .translation-practice-head .dictation-controls {
+      margin-top: 0;
+    }
+
+    .translation-practice-details[hidden] {
+      display: none;
+    }
+
+    .translation-practice-details [data-lang] {
+      visibility: visible !important;
     }
 
     .table-scroll {
@@ -1398,11 +1632,34 @@
       .page-head {
         align-items: flex-start;
         padding: 13px;
+        flex-wrap: wrap;
       }
 
       .page-heading {
         flex-direction: column;
         gap: 2px;
+      }
+
+      .page-head-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .translation-practice-panel {
+        padding: 14px 12px 16px;
+      }
+
+      .translation-practice-grid {
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      }
+
+      .custom-dictation-body {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .custom-page-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .pdf-table {
@@ -1526,6 +1783,35 @@
     </div>
 
     <nav id="pageNav" class="page-nav" aria-label="按页跳转"></nav>
+    <details id="customDictationSelector" class="custom-dictation-selector">
+      <summary>自定义跨页听写</summary>
+      <div class="custom-dictation-body">
+        <p class="custom-dictation-help">
+          勾选本章任意多个词表页，系统会合并这些页面的可用发音并重新随机排序，再进入完整听写流程。
+        </p>
+        <div id="customPageOptions" class="custom-page-options"></div>
+        <div class="custom-dictation-actions">
+          <span id="customSelectionCount" class="custom-dictation-selection">请选择页面</span>
+          <button id="selectAllCustomPages" class="control-button" type="button">全选本章</button>
+          <button id="clearCustomPages" class="control-button" type="button">清空选择</button>
+          <button id="startCustomDictation" class="control-button" type="button">
+            开始跨页听写
+          </button>
+        </div>
+      </div>
+    </details>
+    <section id="customDictationCard" class="page-card custom-dictation-card" hidden>
+      <header class="page-head">
+        <div class="page-heading">
+          <div>
+            <span class="pdf-label">自定义跨页 · 乱序听写</span>
+            <h2>多页合并听写</h2>
+          </div>
+          <span id="customDictationMeta" class="count"></span>
+        </div>
+      </header>
+      <section id="customDictationPanel" class="dictation-panel" hidden></section>
+    </section>
     <div id="pages" class="pages"></div>
     <div id="noResults" class="no-results">没有找到匹配的词条。</div>
 
@@ -1599,6 +1885,8 @@
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-pages-v1`;
     const FAVORITE_SETTINGS_KEY =
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-display-v1`;
+    const CUSTOM_DICTATION_PAGES_KEY =
+      `wanglu807-full-book-chapter-${CHAPTER_ID}-custom-dictation-pages-v1`;
     const LEAD_IN_SECONDS = 0.12;
     const TAIL_SECONDS = 0.08;
     const SETTING_DEFINITIONS = [
@@ -1631,6 +1919,14 @@
     const audio = document.getElementById("audio");
     const pagesRoot = document.getElementById("pages");
     const pageNav = document.getElementById("pageNav");
+    const customDictationSelector = document.getElementById("customDictationSelector");
+    const customPageOptions = document.getElementById("customPageOptions");
+    const customSelectionCount = document.getElementById("customSelectionCount");
+    const selectAllCustomPages = document.getElementById("selectAllCustomPages");
+    const clearCustomPages = document.getElementById("clearCustomPages");
+    const startCustomDictation = document.getElementById("startCustomDictation");
+    const customDictationCard = document.getElementById("customDictationCard");
+    const customDictationMeta = document.getElementById("customDictationMeta");
     const search = document.getElementById("search");
     const searchCount = document.getElementById("searchCount");
     const noResults = document.getElementById("noResults");
@@ -1674,6 +1970,8 @@
       segmentStopAt: null,
       segmentEndCallback: null,
       dictation: null,
+      translationPractice: null,
+      customDictationPages: new Set(),
       autoTimer: null,
       toastTimer: null
     };
@@ -2083,6 +2381,113 @@
       });
     }
 
+    function updateCustomPageSelection(persist = true) {
+      const selectedPages = APP_DATA.filter((page) =>
+        state.customDictationPages.has(String(page.bookPage))
+      );
+      const entryCount = selectedPages.reduce(
+        (total, page) => total + page.entries.length,
+        0
+      );
+      customSelectionCount.textContent = selectedPages.length
+        ? `已选 ${selectedPages.length} 页 · ${entryCount} 个词条`
+        : "请选择页面";
+      startCustomDictation.disabled = selectedPages.length === 0;
+      if (persist) {
+        writeStoredJSON(
+          CUSTOM_DICTATION_PAGES_KEY,
+          [...state.customDictationPages],
+          "跨页听写页面选择未能保存。"
+        );
+      }
+    }
+
+    function buildCustomDictationSelector() {
+      customPageOptions.replaceChildren();
+      APP_DATA.forEach((page) => {
+        const label = document.createElement("label");
+        label.className = "custom-page-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = String(page.bookPage);
+        checkbox.checked = state.customDictationPages.has(String(page.bookPage));
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            state.customDictationPages.add(checkbox.value);
+          } else {
+            state.customDictationPages.delete(checkbox.value);
+          }
+          updateCustomPageSelection();
+        });
+        const text = document.createElement("span");
+        text.textContent = `书内第 ${page.bookPage} 页 · PDF ${page.pdfPage}`;
+        label.append(checkbox, text);
+        customPageOptions.appendChild(label);
+      });
+      updateCustomPageSelection(false);
+    }
+
+    function setAllCustomPages(selected) {
+      state.customDictationPages = selected
+        ? new Set(APP_DATA.map((page) => String(page.bookPage)))
+        : new Set();
+      customPageOptions.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+        checkbox.checked = selected;
+      });
+      updateCustomPageSelection();
+    }
+
+    function startCustomDictationSession() {
+      if (state.dictation?.options?.context === "custom") {
+        exitDictation();
+        return;
+      }
+      const pages = APP_DATA.filter((page) =>
+        state.customDictationPages.has(String(page.bookPage))
+      );
+      if (!pages.length) {
+        showToast("请至少勾选一个词表页。");
+        return;
+      }
+      const entries = pages.flatMap((page) =>
+        page.entries.map((entry) => ({ ...entry, sourcePage: page }))
+      );
+      const playableCount = entries.filter(
+        (entry) => entry.start !== null && entry.end !== null
+      ).length;
+      if (!playableCount) {
+        showToast("所选页面没有可用的发音片段。");
+        return;
+      }
+      const pageLabel = pages.map((page) => page.bookPage).join("、");
+      const customPage = {
+        bookPage: null,
+        pdfPage: null,
+        entries,
+        dictationLabel: `${pages.length} 页合并（书内第 ${pageLabel} 页）`
+      };
+      const showSession = () => {
+        customDictationCard.hidden = false;
+        customDictationMeta.textContent =
+          `${pages.length} 页 · ${entries.length} 个词条 · ${playableCount} 个有发音`;
+        startCustomDictation.textContent = "退出跨页听写";
+      };
+      startDictation(customPage, customDictationCard, startCustomDictation, {
+        context: "custom",
+        onStart: showSession,
+        onExit: () => {
+          customDictationCard.hidden = true;
+          startCustomDictation.textContent = "开始跨页听写";
+        }
+      });
+      showSession();
+      customDictationCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function dictationEntryPage(entry, fallback) {
+      return entry.sourcePage || fallback;
+    }
+
     function makeEntryCell(entry, page) {
       const cell = document.createElement("div");
       cell.className = "entry-cell";
@@ -2176,7 +2581,27 @@
             startDictation(page, card, dictationButton);
           }
         });
-        head.append(heading, dictationButton);
+
+        const translationButton = document.createElement("button");
+        translationButton.type = "button";
+        translationButton.className = "translation-button";
+        translationButton.textContent = "乱序英译汉";
+        translationButton.addEventListener("click", () => {
+          if (state.translationPractice?.page === page) {
+            exitTranslationPractice();
+          } else {
+            startTranslationPractice(page, card, translationButton);
+          }
+        });
+
+        const headActions = document.createElement("div");
+        headActions.className = "page-head-actions";
+        headActions.append(translationButton, dictationButton);
+        head.append(heading, headActions);
+
+        const translationPanel = document.createElement("section");
+        translationPanel.className = "translation-practice-panel";
+        translationPanel.hidden = true;
 
         const panel = document.createElement("section");
         panel.className = "dictation-panel";
@@ -2207,11 +2632,104 @@
         }
         scroll.appendChild(table);
 
-        card.append(head, panel, scroll);
+        card.append(head, translationPanel, panel, scroll);
         fragment.appendChild(card);
         card._dictationButton = dictationButton;
+        card._translationButton = translationButton;
       });
       pagesRoot.appendChild(fragment);
+    }
+
+    function buildTranslationPracticePanel(panel, page) {
+      panel.innerHTML = `
+        <div class="translation-practice-head">
+          <div>
+            <h3>乱序英译汉 · 书内第 ${page.bookPage} 页</h3>
+            <p>整页英文已随机打乱；默认不显示词性和中文，点击任意英文单词即可查看该词答案。</p>
+          </div>
+          <div class="dictation-controls">
+            <span class="count translation-practice-count">${page.entries.length} 个词条</span>
+            <button class="mini-button translation-practice-restart" type="button">
+              重新打乱
+            </button>
+          </div>
+        </div>
+        <div class="translation-practice-grid"></div>
+      `;
+      panel.querySelector(".translation-practice-restart").addEventListener("click", () => {
+        if (!state.translationPractice) return;
+        const current = state.translationPractice;
+        current.entries = shuffle(current.page.entries);
+        renderTranslationPractice();
+      });
+    }
+
+    function renderTranslationPractice() {
+      if (!state.translationPractice) return;
+      const data = state.translationPractice;
+      const grid = data.panel.querySelector(".translation-practice-grid");
+      grid.replaceChildren();
+      data.entries.forEach((entry) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "translation-practice-card";
+        card.setAttribute("aria-pressed", "false");
+        card.setAttribute("aria-label", `${entry.word}，点击查看词性和中文释义`);
+
+        const word = document.createElement("span");
+        word.className = "translation-practice-word";
+        word.dataset.lang = "en";
+        word.textContent = entry.word;
+
+        const details = document.createElement("span");
+        details.className = "translation-practice-details";
+        details.hidden = true;
+        details.appendChild(
+          createLanguageContent(entry.parts, "translation-practice-definition")
+        );
+
+        card.append(word, details);
+        card.addEventListener("click", () => {
+          const revealing = details.hidden;
+          details.hidden = !revealing;
+          card.classList.toggle("is-revealed", revealing);
+          card.setAttribute("aria-pressed", String(revealing));
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startTranslationPractice(page, card, button) {
+      if (state.dictation) exitDictation(false);
+      if (state.translationPractice) exitTranslationPractice(false);
+      const panel = card.querySelector(".translation-practice-panel");
+      if (!panel._built) {
+        buildTranslationPracticePanel(panel, page);
+        panel._built = true;
+      }
+      state.translationPractice = {
+        page,
+        card,
+        button,
+        panel,
+        entries: shuffle(page.entries)
+      };
+      card.classList.add("is-translation-practicing");
+      panel.hidden = false;
+      button.classList.add("is-active");
+      button.textContent = "退出英译汉";
+      renderTranslationPractice();
+    }
+
+    function exitTranslationPractice(notify = true) {
+      if (!state.translationPractice) return;
+      const { card, button, panel } = state.translationPractice;
+      card.classList.remove("is-translation-practicing");
+      button.classList.remove("is-active");
+      button.textContent = "乱序英译汉";
+      panel.hidden = true;
+      state.translationPractice = null;
+      if (notify) showToast("已退出乱序英译汉练习，原排版已恢复。");
     }
 
     function buildDictationPanel(panel, page) {
@@ -2282,7 +2800,7 @@
       panel.querySelector(".dictation-favorite").addEventListener("click", () => {
         if (!state.dictation) return;
         const entry = state.dictation.queue[state.dictation.index];
-        toggleFavorite(entry, page);
+        toggleFavorite(entry, dictationEntryPage(entry, page));
       });
       panel.querySelector(".dictation-restart").addEventListener("click", () => {
         if (!state.dictation) return;
@@ -2320,6 +2838,7 @@
 
     function startDictation(page, card, button, options = {}) {
       if (state.dictation) exitDictation(false);
+      if (state.translationPractice) exitTranslationPractice(false);
       const playable = page.entries.filter((entry) => entry.start !== null && entry.end !== null);
       if (!playable.length) {
         showToast("本页没有可用的发音片段。");
@@ -2348,6 +2867,7 @@
         autoDelay: Number(panel.querySelector(".auto-delay").value || 3)
       };
       if (options.beforeStart) options.beforeStart();
+      if (options.onStart) options.onStart();
       card.classList.add("is-dictating");
       panel.hidden = false;
       button.textContent = "退出听写";
@@ -2565,7 +3085,10 @@
       reveal.textContent = data.answerVisible
         ? "隐藏答案（Option）"
         : "显示答案（Option）";
-      const currentFavorite = isFavorite(current, data.page);
+      const currentFavorite = isFavorite(
+        current,
+        dictationEntryPage(current, data.page)
+      );
       favorite.textContent = currentFavorite ? "取消收藏当前词" : "收藏当前词";
       favorite.setAttribute("aria-pressed", String(currentFavorite));
 
@@ -3052,6 +3575,10 @@
       showToast("页面间距、大小与文字间距已恢复默认。");
     });
 
+    selectAllCustomPages.addEventListener("click", () => setAllCustomPages(true));
+    clearCustomPages.addEventListener("click", () => setAllCustomPages(false));
+    startCustomDictation.addEventListener("click", startCustomDictationSession);
+
     favoriteSettingsGrid.replaceChildren(
       buildSettingsGrid(state.favoriteDisplaySettings, updateFavoriteDisplaySetting)
     );
@@ -3173,8 +3700,19 @@
       storedFavoriteSettings || legacyFavoriteSettings
         ? "已载入全部收藏页共用的默认设置"
         : "首次调整后将自动保存为全部收藏页的默认设置";
+    const storedCustomPages = readStoredJSON(CUSTOM_DICTATION_PAGES_KEY, []);
+    state.customDictationPages = new Set(
+      Array.isArray(storedCustomPages)
+        ? storedCustomPages
+            .map((value) => String(value))
+            .filter((value) =>
+              APP_DATA.some((page) => String(page.bookPage) === value)
+            )
+        : []
+    );
     buildPages();
     buildPageNav();
+    buildCustomDictationSelector();
     syncFavoriteButtons();
     renderFavorites();
     filterEntries();
