@@ -1421,6 +1421,12 @@
       font-size: 11px;
     }
 
+    .favorite-source-actions button[aria-pressed="true"] {
+      border-color: var(--green);
+      color: #fff;
+      background: var(--green-deep);
+    }
+
     .favorite-page-nav button {
       flex: 0 0 auto;
       min-height: 34px;
@@ -2009,6 +2015,8 @@
       `wanglu807-full-book-chapter-${CHAPTER_ID}-custom-dictation-pages-v1`;
     const FAVORITE_SELECTED_PAGES_KEY =
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-selected-pages-v1`;
+    const FAVORITE_DISPLAY_MODE_KEY =
+      `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-display-mode-v1`;
     const LEAD_IN_SECONDS = 0.12;
     const TAIL_SECONDS = 0.08;
     const SETTING_DEFINITIONS = [
@@ -2088,6 +2096,7 @@
       favorites: [],
       favoritePageState: {},
       favoriteSelectedPages: null,
+      favoriteDisplayMode: "separate",
       activeFavoritePage: null,
       activeEntryId: null,
       audioKey: null,
@@ -3475,6 +3484,16 @@
       );
     }
 
+    function setFavoriteDisplayMode(mode) {
+      state.favoriteDisplayMode = mode === "combined" ? "combined" : "separate";
+      writeStoredJSON(
+        FAVORITE_DISPLAY_MODE_KEY,
+        state.favoriteDisplayMode,
+        "收藏页显示方式未能保存。"
+      );
+      renderFavorites();
+    }
+
     function syncFavoritePageSelection(groups) {
       const available = new Set(groups.map((group) => String(group.bookPage)));
       if (state.favoriteSelectedPages === null) {
@@ -3522,6 +3541,24 @@
 
       const actions = document.createElement("div");
       actions.className = "favorite-source-actions";
+      const separateMode = document.createElement("button");
+      separateMode.type = "button";
+      separateMode.className = "control-button";
+      separateMode.textContent = "按页分别显示";
+      separateMode.setAttribute(
+        "aria-pressed",
+        String(state.favoriteDisplayMode === "separate")
+      );
+      separateMode.addEventListener("click", () => setFavoriteDisplayMode("separate"));
+      const combinedMode = document.createElement("button");
+      combinedMode.type = "button";
+      combinedMode.className = "control-button";
+      combinedMode.textContent = "合并为一页";
+      combinedMode.setAttribute(
+        "aria-pressed",
+        String(state.favoriteDisplayMode === "combined")
+      );
+      combinedMode.addEventListener("click", () => setFavoriteDisplayMode("combined"));
       const selectAll = document.createElement("button");
       selectAll.type = "button";
       selectAll.className = "control-button";
@@ -3542,18 +3579,25 @@
         saveFavoritePageSelection();
         renderFavorites();
       });
-      actions.append(selectAll, clearAll);
+      actions.append(separateMode, combinedMode, selectAll, clearAll);
       favoritePageNav.appendChild(actions);
     }
 
-    function buildFavoritePage(group) {
+    function buildFavoritePage(group, options = {}) {
       const entries = group.entries;
+      const isCombined = Boolean(options.combined);
+      const sourceLabel = options.sourceLabel || String(group.bookPage);
+      const title = isCombined ? "收藏合并页" : `${group.bookPage}收藏`;
       const favoritePage = {
         bookPage: group.bookPage,
         pdfPage: group.pdfPage,
         entries,
-        dictationLabel: `${group.bookPage}收藏`,
-        translationLabel: `${group.bookPage}收藏`
+        dictationLabel: isCombined
+          ? `收藏合并 · 书内第 ${sourceLabel} 页`
+          : `${group.bookPage}收藏`,
+        translationLabel: isCombined
+          ? `收藏合并 · ${options.sourceCount} 页`
+          : `${group.bookPage}收藏`
       };
       const sheet = document.createElement("article");
       sheet.className = "favorite-page-sheet";
@@ -3564,10 +3608,16 @@
       head.className = "favorite-page-head";
       head.innerHTML = `
         <div>
-          <h3>${group.bookPage}收藏</h3>
-          <span class="favorite-page-meta">来源 PDF 第 ${group.pdfPage} 页</span>
+          <h3>${title}</h3>
+          <span class="favorite-page-meta">${
+            isCombined
+              ? `来源：书内第 ${sourceLabel} 页`
+              : `来源 PDF 第 ${group.pdfPage} 页`
+          }</span>
         </div>
-        <span class="favorite-page-meta">${entries.length} 个词条</span>
+        <span class="favorite-page-meta">${
+          isCombined ? `${options.sourceCount} 个来源页 · ` : ""
+        }${entries.length} 个词条</span>
       `;
       const actions = document.createElement("div");
       actions.className = "favorite-page-actions";
@@ -3643,7 +3693,10 @@
       const table = document.createElement("div");
       table.className = "pdf-table";
       table.setAttribute("role", "table");
-      table.setAttribute("aria-label", `${group.bookPage}收藏词汇`);
+      table.setAttribute(
+        "aria-label",
+        isCombined ? `${sourceLabel}收藏合并词汇` : `${group.bookPage}收藏词汇`
+      );
 
       for (let index = 0; index < entries.length; index += 2) {
         const row = document.createElement("div");
@@ -3662,7 +3715,33 @@
       return sheet;
     }
 
+    function buildCombinedFavoritePage(groups) {
+      const entries = groups.flatMap((group) => {
+        const sourcePage = {
+          bookPage: group.bookPage,
+          pdfPage: group.pdfPage
+        };
+        return group.entries.map((entry) => ({ ...entry, sourcePage }));
+      });
+      const sourceLabel = groups.map((group) => group.bookPage).join("、");
+      return buildFavoritePage({
+        bookPage: "combined",
+        pdfPage: null,
+        entries
+      }, {
+        combined: true,
+        sourceLabel,
+        sourceCount: groups.length
+      });
+    }
+
     function renderFavorites() {
+      if (state.translationPractice?.card?.closest?.("#favoritesList")) {
+        exitTranslationPractice(false);
+      }
+      if (state.dictation?.card?.closest?.("#favoritesList")) {
+        exitDictation(false);
+      }
       favoritesList.replaceChildren();
       favoriteCount.textContent = String(state.favorites.length);
       const groups = getFavoriteGroups();
@@ -3690,7 +3769,8 @@
         0
       );
       favoritesSummary.textContent =
-        `显示 ${selectedGroups.length} / ${groups.length} 个收藏页 · ${selectedWordCount} 个词条`;
+        `${state.favoriteDisplayMode === "combined" ? "合并显示" : "按页显示"} ` +
+        `${selectedGroups.length} / ${groups.length} 个收藏页 · ${selectedWordCount} 个词条`;
 
       if (!selectedGroups.length) {
         const empty = document.createElement("div");
@@ -3700,9 +3780,13 @@
         return;
       }
 
-      selectedGroups.forEach((group) => {
-        favoritesList.appendChild(buildFavoritePage(group));
-      });
+      if (state.favoriteDisplayMode === "combined") {
+        favoritesList.appendChild(buildCombinedFavoritePage(selectedGroups));
+      } else {
+        selectedGroups.forEach((group) => {
+          favoritesList.appendChild(buildFavoritePage(group));
+        });
+      }
       applyFavoriteDisplaySettings(state.favoriteDisplaySettings, false);
     }
 
@@ -3923,6 +4007,10 @@
     state.favoriteSelectedPages = Array.isArray(storedFavoriteSelectedPages)
       ? new Set(storedFavoriteSelectedPages.map((value) => String(value)))
       : null;
+    state.favoriteDisplayMode =
+      readStoredJSON(FAVORITE_DISPLAY_MODE_KEY, "separate") === "combined"
+        ? "combined"
+        : "separate";
     state.favoriteDisplaySettings = normalizeDisplaySettings(
       storedFavoriteSettings || legacyFavoriteSettings || state.displaySettings
     );
