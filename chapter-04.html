@@ -3315,9 +3315,10 @@
       if (state.dictation && state.dictation.options?.context === "favorite") {
         exitDictation(false);
       }
-      const combinedTranslationActive =
-        state.translationPractice?.page?.bookPage === "combined";
-      if (combinedTranslationActive) {
+      const favoriteTranslationActive = Boolean(
+        state.translationPractice?.card?.closest?.("#favoritesList")
+      );
+      if (favoriteTranslationActive) {
         state.translationPractice = null;
       }
       const key = favoriteKey(entry, page);
@@ -3341,7 +3342,7 @@
       syncFavoriteButtons();
       renderFavorites();
       renderDictation();
-      if (!combinedTranslationActive) syncTranslationFavoriteButtons();
+      if (!favoriteTranslationActive) syncTranslationFavoriteButtons();
     }
 
     function syncFavoriteButtons() {
@@ -3494,7 +3495,7 @@
       favoritePageNav.replaceChildren();
       const heading = document.createElement("span");
       heading.className = "favorite-source-heading";
-      heading.textContent = "选择要合并显示的收藏来源页";
+      heading.textContent = "选择要显示的收藏来源页";
       favoritePageNav.appendChild(heading);
 
       groups.forEach((group) => {
@@ -3545,35 +3546,28 @@
       favoritePageNav.appendChild(actions);
     }
 
-    function buildCombinedFavoritePage(groups) {
-      const entries = groups.flatMap((group) => {
-        const sourcePage = {
-          bookPage: group.bookPage,
-          pdfPage: group.pdfPage
-        };
-        return group.entries.map((entry) => ({ ...entry, sourcePage }));
-      });
-      const sourceLabel = groups.map((group) => group.bookPage).join("、");
+    function buildFavoritePage(group) {
+      const entries = group.entries;
       const favoritePage = {
-        bookPage: "combined",
-        pdfPage: null,
+        bookPage: group.bookPage,
+        pdfPage: group.pdfPage,
         entries,
-        dictationLabel: `收藏合并 · 书内第 ${sourceLabel} 页`,
-        translationLabel: `收藏合并 · ${groups.length} 页`
+        dictationLabel: `${group.bookPage}收藏`,
+        translationLabel: `${group.bookPage}收藏`
       };
       const sheet = document.createElement("article");
       sheet.className = "favorite-page-sheet";
-      sheet.dataset.bookPage = "combined";
-      sheet.id = "favorite-page-combined";
+      sheet.dataset.bookPage = String(group.bookPage);
+      sheet.id = `favorite-page-${group.bookPage}`;
 
       const head = document.createElement("header");
       head.className = "favorite-page-head";
       head.innerHTML = `
         <div>
-          <h3>收藏合并页</h3>
-          <span class="favorite-page-meta">来源：书内第 ${sourceLabel} 页</span>
+          <h3>${group.bookPage}收藏</h3>
+          <span class="favorite-page-meta">来源 PDF 第 ${group.pdfPage} 页</span>
         </div>
-        <span class="favorite-page-meta">${groups.length} 个来源页 · ${entries.length} 个词条</span>
+        <span class="favorite-page-meta">${entries.length} 个词条</span>
       `;
       const actions = document.createElement("div");
       actions.className = "favorite-page-actions";
@@ -3591,11 +3585,11 @@
         button.dataset.favoriteVisibility = type;
         button.textContent = label;
         button.addEventListener("click", () => {
-          const previous = favoriteVisibility("combined");
-          if (type === "none") setFavoriteVisibility("combined", false, false, sheet);
-          if (type === "zh") setFavoriteVisibility("combined", true, previous.hideEn, sheet);
-          if (type === "en") setFavoriteVisibility("combined", previous.hideZh, true, sheet);
-          if (type === "both") setFavoriteVisibility("combined", true, true, sheet);
+          const previous = favoriteVisibility(group.bookPage);
+          if (type === "none") setFavoriteVisibility(group.bookPage, false, false, sheet);
+          if (type === "zh") setFavoriteVisibility(group.bookPage, true, previous.hideEn, sheet);
+          if (type === "en") setFavoriteVisibility(group.bookPage, previous.hideZh, true, sheet);
+          if (type === "both") setFavoriteVisibility(group.bookPage, true, true, sheet);
         });
         visibilityGroup.appendChild(button);
       });
@@ -3621,14 +3615,14 @@
           exitDictation();
           return;
         }
-        const before = favoriteVisibility("combined");
+        const before = favoriteVisibility(group.bookPage);
         startDictation(favoritePage, sheet, dictationButton, {
           context: "favorite",
           beforeStart: () => {
-            setFavoriteVisibility("combined", true, before.hideEn, sheet);
+            setFavoriteVisibility(group.bookPage, true, before.hideEn, sheet);
           },
           onExit: () => {
-            setFavoriteVisibility("combined", before.hideZh, before.hideEn, sheet);
+            setFavoriteVisibility(group.bookPage, before.hideZh, before.hideEn, sheet);
           }
         });
         dictationButton.textContent = "退出听写";
@@ -3649,7 +3643,7 @@
       const table = document.createElement("div");
       table.className = "pdf-table";
       table.setAttribute("role", "table");
-      table.setAttribute("aria-label", `${sourceLabel} 收藏合并词汇`);
+      table.setAttribute("aria-label", `${group.bookPage}收藏词汇`);
 
       for (let index = 0; index < entries.length; index += 2) {
         const row = document.createElement("div");
@@ -3664,7 +3658,7 @@
       }
       scroll.appendChild(table);
       sheet.append(head, actions, translationPanel, panel, scroll);
-      applyFavoriteVisibility(sheet, "combined");
+      applyFavoriteVisibility(sheet, group.bookPage);
       return sheet;
     }
 
@@ -3696,17 +3690,19 @@
         0
       );
       favoritesSummary.textContent =
-        `已选 ${selectedGroups.length} / ${groups.length} 个收藏页 · ${selectedWordCount} 个词条`;
+        `显示 ${selectedGroups.length} / ${groups.length} 个收藏页 · ${selectedWordCount} 个词条`;
 
       if (!selectedGroups.length) {
         const empty = document.createElement("div");
         empty.className = "empty-favorites";
-        empty.textContent = "请至少选择一个收藏来源页，所选页面的收藏词条会合并显示在这里。";
+        empty.textContent = "请至少勾选一个要显示的收藏来源页。";
         favoritesList.appendChild(empty);
         return;
       }
 
-      favoritesList.appendChild(buildCombinedFavoritePage(selectedGroups));
+      selectedGroups.forEach((group) => {
+        favoritesList.appendChild(buildFavoritePage(group));
+      });
       applyFavoriteDisplaySettings(state.favoriteDisplaySettings, false);
     }
 
