@@ -1302,6 +1302,7 @@
       position: relative;
       width: 100%;
       min-height: 100vh;
+      padding-top: 52px;
       overflow: visible;
       transform: none;
       box-shadow: none;
@@ -1310,7 +1311,7 @@
     .favorites-view .drawer-head {
       position: sticky;
       z-index: 20;
-      top: 0;
+      top: 52px;
       background: rgba(255, 253, 248, 0.97);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -1319,6 +1320,16 @@
     .favorites-view .favorite-page-nav {
       position: relative;
       top: auto;
+    }
+
+    .favorites-view .favorite-jump-nav {
+      position: fixed;
+      z-index: 120;
+      top: 0;
+      right: 0;
+      left: 0;
+      min-height: 52px;
+      padding: 9px max(14px, var(--shell-right)) 9px max(14px, var(--shell-left));
     }
 
     body.favorites-open .drawer-backdrop {
@@ -1366,36 +1377,35 @@
     }
 
     .favorite-page-nav {
-      position: sticky;
-      z-index: 2;
-      top: 0;
-      display: flex;
-      gap: 7px;
-      padding: 10px 22px 12px;
-      overflow-x: auto;
+      padding: 13px 22px 15px;
       border-top: 1px solid #e5ece7;
       border-bottom: 1px solid #dce6df;
-      background: rgba(255, 253, 248, 0.97);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #f7fbf8;
     }
 
     .favorite-source-heading {
-      flex: 0 0 100%;
+      display: block;
       color: var(--green-deep);
       font-size: 12px;
       font-weight: 800;
     }
 
+    .favorite-source-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .favorite-source-option {
-      display: inline-flex;
-      flex: 0 0 auto;
+      display: flex;
       gap: 6px;
       align-items: center;
-      min-height: 34px;
-      padding: 6px 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
       border: 1px solid #d2e0d7;
-      border-radius: 999px;
+      border-radius: 10px;
       color: var(--muted);
       background: #fff;
       font-size: 12px;
@@ -1403,34 +1413,20 @@
       cursor: pointer;
     }
 
-    .favorite-source-option[aria-pressed="true"] {
+    .favorite-source-option:has(input:checked) {
       border-color: var(--green);
       color: var(--green-deep);
       background: var(--green-soft);
     }
 
-    .favorite-source-option-mark {
-      display: inline-grid;
+    .favorite-source-option input {
       width: 18px;
       height: 18px;
-      place-items: center;
-      border: 1px solid #c8d9ce;
-      border-radius: 50%;
-      color: var(--muted);
-      background: #fff;
-      font-size: 11px;
-      line-height: 1;
-    }
-
-    .favorite-source-option[aria-pressed="true"] .favorite-source-option-mark {
-      border-color: var(--green);
-      color: #fff;
-      background: var(--green-deep);
+      accent-color: var(--green);
     }
 
     .favorite-source-actions {
       display: flex;
-      flex: 0 0 100%;
       flex-wrap: wrap;
       gap: 7px;
     }
@@ -2018,7 +2014,11 @@
       <button id="closeFavorites" class="drawer-close" type="button" aria-label="关闭收藏夹">×</button>
     </div>
     <nav id="favoriteJumpNav" class="favorite-jump-nav" aria-label="收藏页快速导航" hidden></nav>
-    <nav id="favoritePageNav" class="favorite-page-nav" aria-label="收藏来源页选择" hidden></nav>
+    <section id="favoritePageNav" class="favorite-page-nav" aria-label="收藏来源页选择" hidden>
+      <span class="favorite-source-heading">选择要显示的收藏来源页</span>
+      <div id="favoritePageOptions" class="favorite-source-options"></div>
+      <div id="favoriteModeControls" class="favorite-source-actions"></div>
+    </section>
     <details id="favoriteDisplaySettings" class="favorite-settings-panel is-shared">
       <summary>收藏页显示设置（全部收藏页）</summary>
       <div class="favorite-settings-body">
@@ -2136,6 +2136,8 @@
     const favoritesHeading = document.getElementById("favoritesHeading");
     const favoriteJumpNav = document.getElementById("favoriteJumpNav");
     const favoritePageNav = document.getElementById("favoritePageNav");
+    const favoritePageOptions = document.getElementById("favoritePageOptions");
+    const favoriteModeControls = document.getElementById("favoriteModeControls");
     const favoritesSummary = document.getElementById("favoritesSummary");
     const favoritesList = document.getElementById("favoritesList");
     const favoriteDisplaySettings = document.getElementById("favoriteDisplaySettings");
@@ -3577,43 +3579,32 @@
     }
 
     function renderFavoritePageSelector(groups) {
-      favoritePageNav.replaceChildren();
-      const heading = document.createElement("span");
-      heading.className = "favorite-source-heading";
-      heading.textContent = "点击下方标签筛选要显示的收藏来源页";
-      favoritePageNav.appendChild(heading);
-
+      favoritePageOptions.replaceChildren();
+      favoriteModeControls.replaceChildren();
       groups.forEach((group) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "favorite-source-option";
+        const label = document.createElement("label");
+        label.className = "favorite-source-option";
         const selected = state.favoriteSelectedPages.has(String(group.bookPage));
-        button.setAttribute("aria-pressed", String(selected));
-        button.dataset.favoriteSourcePage = String(group.bookPage);
-        button.setAttribute(
-          "aria-label",
-          `${selected ? "隐藏" : "显示"} ${group.bookPage}收藏，${group.entries.length} 个词条`
-        );
-        button.addEventListener("click", () => {
-          if (state.favoriteSelectedPages.has(String(group.bookPage))) {
-            state.favoriteSelectedPages.delete(String(group.bookPage));
-          } else {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selected;
+        checkbox.value = String(group.bookPage);
+        checkbox.dataset.favoriteSourcePage = String(group.bookPage);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
             state.favoriteSelectedPages.add(String(group.bookPage));
+          } else {
+            state.favoriteSelectedPages.delete(String(group.bookPage));
           }
           saveFavoritePageSelection();
-          renderFavorites();
+          renderFavorites(true);
         });
-        const mark = document.createElement("span");
-        mark.className = "favorite-source-option-mark";
-        mark.textContent = selected ? "✓" : "○";
         const text = document.createElement("span");
         text.textContent = `${group.bookPage}收藏 · ${group.entries.length}`;
-        button.append(mark, text);
-        favoritePageNav.appendChild(button);
+        label.append(checkbox, text);
+        favoritePageOptions.appendChild(label);
       });
 
-      const actions = document.createElement("div");
-      actions.className = "favorite-source-actions";
       const separateMode = document.createElement("button");
       separateMode.type = "button";
       separateMode.className = "control-button";
@@ -3652,8 +3643,7 @@
         saveFavoritePageSelection();
         renderFavorites();
       });
-      actions.append(separateMode, combinedMode, selectAll, clearAll);
-      favoritePageNav.appendChild(actions);
+      favoriteModeControls.append(separateMode, combinedMode, selectAll, clearAll);
     }
 
     function buildFavoritePage(group, options = {}) {
@@ -3847,7 +3837,7 @@
       });
     }
 
-    function renderFavorites() {
+    function renderFavorites(preserveSelector = false) {
       if (state.translationPractice?.card?.closest?.("#favoritesList")) {
         exitTranslationPractice(false);
       }
@@ -3874,7 +3864,7 @@
       }
 
       syncFavoritePageSelection(groups);
-      renderFavoritePageSelector(groups);
+      if (!preserveSelector) renderFavoritePageSelector(groups);
       const selectedGroups = groups.filter((group) =>
         state.favoriteSelectedPages.has(String(group.bookPage))
       );
