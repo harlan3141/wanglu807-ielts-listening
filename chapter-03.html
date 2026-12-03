@@ -739,18 +739,17 @@
     }
 
     .translation-practice-grid {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr;
       gap: 9px;
-      align-items: flex-start;
     }
 
     .translation-practice-card {
       display: grid;
-      flex: 0 1 auto;
+      width: 100%;
       gap: 5px;
-      min-width: min(145px, 100%);
-      max-width: 100%;
+      min-width: 0;
+      max-width: none;
       min-height: 64px;
       padding: 10px 11px;
       border: 1px solid #d7e4dc;
