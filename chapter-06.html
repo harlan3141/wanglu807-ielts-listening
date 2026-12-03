@@ -66,6 +66,7 @@
       border-right: 1px solid #cadbd0;
       background: rgba(250, 252, 248, 0.98);
       box-shadow: 10px 0 30px rgba(25, 54, 42, 0.08);
+      transition: transform 180ms ease;
     }
 
     .book-nav-head {
@@ -96,7 +97,7 @@
     }
 
     .book-nav-close {
-      display: none;
+      display: block;
       width: 34px;
       height: 34px;
       padding: 0;
@@ -1911,6 +1912,23 @@
     @media (min-width: 1001px) {
       body {
         padding-left: var(--book-nav-width);
+        transition: padding-left 180ms ease;
+      }
+
+      body.book-nav-collapsed {
+        padding-left: 0;
+      }
+
+      body.book-nav-collapsed .book-navigation {
+        transform: translateX(-105%);
+      }
+
+      body.book-nav-collapsed .book-nav-toggle {
+        display: block;
+      }
+
+      body.book-nav-collapsed .favorites-view .favorite-jump-nav {
+        left: 0;
       }
     }
 
@@ -2338,6 +2356,7 @@
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-selected-pages-v1`;
     const FAVORITE_DISPLAY_MODE_KEY =
       `wanglu807-full-book-chapter-${CHAPTER_ID}-favorite-display-mode-v1`;
+    const BOOK_NAV_COLLAPSED_KEY = "wanglu807-book-navigation-collapsed-v1";
     const LEAD_IN_SECONDS = 0.12;
     const TAIL_SECONDS = 0.08;
     const SETTING_DEFINITIONS = [
@@ -2427,6 +2446,7 @@
       favoritePageState: {},
       favoriteSelectedPages: null,
       favoriteDisplayMode: "separate",
+      bookNavCollapsed: false,
       activeFavoritePage: null,
       activeEntryId: null,
       audioKey: null,
@@ -2852,6 +2872,16 @@
       }
     }
 
+    function setBookNavigationCollapsed(collapsed) {
+      state.bookNavCollapsed = Boolean(collapsed);
+      document.body.classList.toggle("book-nav-collapsed", state.bookNavCollapsed);
+      writeStoredJSON(
+        BOOK_NAV_COLLAPSED_KEY,
+        state.bookNavCollapsed,
+        "全书导航显示状态未能保存。"
+      );
+    }
+
     function buildBookNavigation() {
       bookNavTree.replaceChildren();
       BOOK_NAVIGATION.forEach((chapter) => {
@@ -2884,8 +2914,12 @@
           link.dataset.navPdfPage = String(page.pdfPage);
           link.dataset.search =
             `书内${page.bookPage} pdf${page.pdfPage} ${page.sectionTitle}`.toLocaleLowerCase();
-          link.href =
-            Number(chapter.chapter) === Number(CHAPTER_ID) && !FAVORITES_VIEW
+          const sameChapter = Number(chapter.chapter) === Number(CHAPTER_ID);
+          link.href = FAVORITES_VIEW
+            ? sameChapter
+              ? `#favorite-page-${page.bookPage}`
+              : `${chapter.filename}?view=favorites#favorite-page-${page.bookPage}`
+            : sameChapter
               ? `#page-pdf-${page.pdfPage}`
               : `${chapter.filename}#page-pdf-${page.pdfPage}`;
           const pageLabel = document.createElement("span");
@@ -2895,7 +2929,11 @@
           meta.className = "book-nav-page-meta";
           meta.textContent = `PDF ${page.pdfPage} · ${page.sectionTitle}`;
           link.append(pageLabel, meta);
-          link.addEventListener("click", () => {
+          link.addEventListener("click", (event) => {
+            if (FAVORITES_VIEW && sameChapter) {
+              event.preventDefault();
+              focusFavoriteSourcePage(page.bookPage);
+            }
             if (window.matchMedia("(max-width: 1000px)").matches) {
               setBookNavigationOpen(false);
             }
@@ -4255,6 +4293,38 @@
       applyFavoriteDisplaySettings(state.favoriteDisplaySettings, false);
     }
 
+    function focusFavoriteSourcePage(bookPage) {
+      const group = getFavoriteGroups().find(
+        (item) => Number(item.bookPage) === Number(bookPage)
+      );
+      if (!group) {
+        showToast(`书内第 ${bookPage} 页暂无收藏词条。`);
+        return;
+      }
+      if (state.favoriteDisplayMode !== "separate") {
+        state.favoriteDisplayMode = "separate";
+        writeStoredJSON(
+          FAVORITE_DISPLAY_MODE_KEY,
+          "separate",
+          "收藏页显示方式未能保存。"
+        );
+      }
+      if (!state.favoriteSelectedPages.has(String(bookPage))) {
+        state.favoriteSelectedPages.add(String(bookPage));
+        saveFavoritePageSelection();
+      }
+      renderFavorites();
+      history.replaceState(null, "", `#favorite-page-${bookPage}`);
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(`favorite-page-${bookPage}`);
+        if (!target) return;
+        window.scrollTo({
+          top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 150),
+          behavior: "smooth"
+        });
+      });
+    }
+
     function openFavorites() {
       const url = new URL(location.href);
       url.searchParams.set("view", "favorites");
@@ -4380,9 +4450,19 @@
     closeFavorites.addEventListener("click", closeFavoritesDrawer);
     drawerBackdrop.addEventListener("click", closeFavoritesDrawer);
     bookNavToggle.addEventListener("click", () => {
-      setBookNavigationOpen(!document.body.classList.contains("book-nav-open"));
+      if (window.matchMedia("(max-width: 1000px)").matches) {
+        setBookNavigationOpen(!document.body.classList.contains("book-nav-open"));
+      } else {
+        setBookNavigationCollapsed(false);
+      }
     });
-    bookNavClose.addEventListener("click", () => setBookNavigationOpen(false));
+    bookNavClose.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 1000px)").matches) {
+        setBookNavigationOpen(false);
+      } else {
+        setBookNavigationCollapsed(true);
+      }
+    });
     bookNavBackdrop.addEventListener("click", () => setBookNavigationOpen(false));
     bookNavSearch.addEventListener("input", filterBookNavigation);
     window.addEventListener("scroll", () => {
@@ -4493,6 +4573,10 @@
       readStoredJSON(FAVORITE_DISPLAY_MODE_KEY, "separate") === "combined"
         ? "combined"
         : "separate";
+    state.bookNavCollapsed = Boolean(
+      readStoredJSON(BOOK_NAV_COLLAPSED_KEY, false)
+    );
+    document.body.classList.toggle("book-nav-collapsed", state.bookNavCollapsed);
     state.favoriteDisplaySettings = normalizeDisplaySettings(
       storedFavoriteSettings || legacyFavoriteSettings || state.displaySettings
     );
@@ -4519,7 +4603,11 @@
     buildCustomDictationSelector();
     syncFavoriteButtons();
     renderFavorites();
-    if (FAVORITES_VIEW) enterFavoritesView();
+    if (FAVORITES_VIEW) {
+      enterFavoritesView();
+      const favoritePageMatch = location.hash.match(/^#favorite-page-(\d+)$/);
+      if (favoritePageMatch) focusFavoriteSourcePage(favoritePageMatch[1]);
+    }
     filterEntries();
     updateBookNavigationActive();
   </script>
